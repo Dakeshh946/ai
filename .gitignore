@@ -17,7 +17,8 @@ android/app/*.jks
 android/app/*.keystore
 
 # Firebase secrets & configuration (do not commit real values)
-lib/firebase_options.dart
+# lib/firebase_options.dart is tracked with placeholder values only.
+# Never replace placeholders with real secrets and commit them.
 *.env
 *.env.*
 
