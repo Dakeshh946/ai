@@ -1,0 +1,34 @@
+import 'package:firebase_core/firebase_core.dart';
+
+/// Copy this file to `lib/firebase_options.dart` and replace the placeholder
+/// values with your own Firebase project configuration.
+///
+/// NEVER commit the real `lib/firebase_options.dart` to GitHub — it is
+/// gitignored for a reason. Only this template is tracked.
+
+class FirebaseOptions {
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'YOUR_API_KEY',
+    authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
+    projectId: 'YOUR_PROJECT_ID',
+    storageBucket: 'YOUR_PROJECT_ID.appspot.com',
+    messagingSenderId: 'YOUR_SENDER_ID',
+    appId: 'YOUR_APP_ID',
+  );
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'YOUR_API_KEY',
+    appId: '1:YOUR_PROJECT_NUMBER:android:YOUR_APP_ID',
+    messagingSenderId: 'YOUR_SENDER_ID',
+    projectId: 'YOUR_PROJECT_ID',
+    storageBucket: 'YOUR_PROJECT_ID.appspot.com',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'YOUR_API_KEY',
+    appId: '1:YOUR_PROJECT_NUMBER:ios:YOUR_APP_ID',
+    messagingSenderId: 'YOUR_SENDER_ID',
+    projectId: 'YOUR_PROJECT_ID',
+    storageBucket: 'YOUR_PROJECT_ID.appspot.com',
+  );
+}
