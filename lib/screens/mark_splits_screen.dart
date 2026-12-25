@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
 import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 import '../models/run_model.dart';
 import 'result_screen.dart';
 
@@ -12,15 +14,36 @@ class MarkSplitsScreen extends StatefulWidget {
 }
 
 class _MarkSplitsScreenState extends State<MarkSplitsScreen> {
+  VideoPlayerController? _controller;
   int? _startMs;
   int? _split30mMs;
   int? _split60mMs;
   int? _finishMs;
   bool _started = false;
+  bool _isPlaying = false;
   String? _error;
 
+  @override
+  void initState() {
+    super.initState();
+    _initVideo();
+  }
+
+  Future<void> _initVideo() async {
+    try {
+      _controller = VideoPlayerController.file(File(widget.videoFile.path));
+      await _controller!.initialize();
+      if (!mounted) return;
+      setState(() {});
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.toString());
+    }
+  }
+
   void _mark(String label) {
-    final now = DateTime.now().millisecondsSinceEpoch;
+    if (_controller == null || !_controller!.value.isInitialized) return;
+    final now = _controller!.value.position.inMilliseconds;
     setState(() {
       _error = null;
       switch (label) {
@@ -61,9 +84,27 @@ class _MarkSplitsScreenState extends State<MarkSplitsScreen> {
     });
   }
 
+  void _togglePlay() {
+    if (_controller == null || !_controller!.value.isInitialized) return;
+    setState(() {
+      _isPlaying = !_isPlaying;
+      if (_isPlaying) {
+        _controller!.play();
+      } else {
+        _controller!.pause();
+      }
+    });
+  }
+
   bool get _canFinish => _startMs != null && _finishMs != null;
 
   int _totalTimeMs() => _finishMs! - _startMs!;
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,17 +113,39 @@ class _MarkSplitsScreenState extends State<MarkSplitsScreen> {
       body: Column(
         children: [
           Expanded(
-            child: Container(
-              color: Colors.black,
-              child: Center(
-                child: Text(
-                  'Video preview (placeholder)\nTap start/30m/60m/finish as the runner passes each point.\n'
-                  'Skip any mark not visible — it will stay null (never estimated).',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70),
-                ),
-              ),
-            ),
+            child: _controller == null || !_controller!.value.isInitialized
+                ? const Center(child: CircularProgressIndicator())
+                : Stack(
+                    children: [
+                      VideoPlayer(_controller!),
+                      Positioned.fill(
+                        child: Container(
+                          color: Colors.black.withOpacity(0.25),
+                          child: const Center(
+                            child: Text(
+                              'Tap start/30m/60m/finish as the runner passes each point.\n'
+                              'Skip any mark not visible — it will stay null (never estimated).',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: VideoProgressIndicator(
+                          _controller!,
+                          allowScrubbing: true,
+                          colors: const VideoProgressColors(
+                            playedColor: Color(0xFF0E6E4E),
+                            bufferedColor: Colors.grey,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -90,22 +153,45 @@ class _MarkSplitsScreenState extends State<MarkSplitsScreen> {
               children: [
                 Row(
                   children: [
-                    Expanded(child: _splitButton('Start', _startMs, 'start', _unmark)),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: _isPlaying ? null : () => _mark('start'),
+                        icon: const Icon(Icons.play_circle),
+                        label: const Text('Start'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0E6E4E),
+                          foregroundColor: Colors.white,
+                        ),
+                      ),
+                    ),
                     const SizedBox(width: 8),
-                    Expanded(child: _splitButton('30 m', _split30mMs, '30m', _unmark)),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: _isPlaying ? null : () => _mark('30m'),
+                        icon: const Icon(Icons.timer),
+                        label: const Text('30 m'),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(child: _splitButton('60 m', _split60mMs, '60m', _unmark)),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: _isPlaying ? null : () => _mark('60m'),
+                        icon: const Icon(Icons.timer),
+                        label: const Text('60 m'),
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: ElevatedButton(
-                        onPressed: _canFinish ? () => _mark('finish') : null,
-                        child: const Text('Finish'),
+                      child: ElevatedButton.icon(
+                        onPressed: _canFinish ? null : () => _mark('finish'),
+                        icon: const Icon(Icons.stop),
+                        label: const Text('Finish'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E6E4E),
+                          backgroundColor: Colors.red,
                           foregroundColor: Colors.white,
                         ),
                       ),
@@ -116,41 +202,39 @@ class _MarkSplitsScreenState extends State<MarkSplitsScreen> {
                 SizedBox(
                   width: double.infinity,
                   height: 56,
-                  child: ElevatedButton(
+                  child: ElevatedButton.icon(
                     onPressed: _canFinish ? _continue : null,
-                    child: const Text('Continue to result'),
+                    icon: const Icon(Icons.arrow_forward),
+                    label: const Text('Continue to result'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0E6E4E),
                       foregroundColor: Colors.white,
                     ),
                   ),
                 ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(_error!, style: const TextStyle(color: Colors.red)),
-                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: IconButton(
+                        onPressed: _togglePlay,
+                        icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow),
+                      ),
+                    ),
+                    if (_error != null)
+                      Expanded(
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: Colors.red),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                  ],
+                ),
+                if (_error != null) const SizedBox(height: 8),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _splitButton(String label, int? ms, String key, void Function(String) unmark) {
-    final marked = ms != null;
-    return OutlinedButton(
-      onPressed: () => setState(() => _mark(key)),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: marked ? Colors.green : Colors.grey,
-        side: BorderSide(color: marked ? Colors.green : Colors.grey),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-          if (marked) Text(_format(ms!), style: const TextStyle(fontSize: 12)),
         ],
       ),
     );
