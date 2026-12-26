@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "966047126447",
+    "project_id": "aiii-7bf2b",
+    "storage_bucket": "aiii-7bf2b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966047126447:android:1017d38ecaf9c887ce555a",
+        "android_client_info": {
+          "package_name": "com.example.ghost_race"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-sNAMQStGBHTtLmg27eT1dPTAaiRMZG0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
