@@ -55,24 +55,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
       final cred = await auth.signUpWithEmail(
         email: _email.text.trim(),
         password: _password.text.trim(),
-        profile: UserModel(
-          uid: cred.user!.uid,
-          name: _name.text.trim(),
-          email: _email.text.trim(),
-          phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
-          dateOfBirth: _selectedDob,
-          ageGroup: UserModel.ageGroupFromDob(_selectedDob!),
-          event: _event.text.trim(),
-          district: _district.text.trim(),
-          state: _state.text.trim(),
-          role: UserRole.athlete,
-          consentStatus: UserModel.ageGroupFromDob(_selectedDob!) == 'Open'
-              ? ConsentStatus.verified
-              : ConsentStatus.waiting,
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        ),
       );
+      await db.createUser(UserModel(
+        uid: cred.user!.uid,
+        name: _name.text.trim(),
+        email: _email.text.trim(),
+        phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
+        dateOfBirth: _selectedDob,
+        ageGroup: UserModel.ageGroupFromDob(_selectedDob!),
+        event: _event.text.trim(),
+        district: _district.text.trim(),
+        state: _state.text.trim(),
+        role: UserRole.athlete,
+        consentStatus: UserModel.ageGroupFromDob(_selectedDob!) == 'Open'
+            ? ConsentStatus.verified
+            : ConsentStatus.waiting,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ));
       final profile = await db.getUser(cred.user!.uid);
       if (profile != null) {
         context.read<AppState>().setUser(profile);

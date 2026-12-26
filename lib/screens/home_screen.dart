@@ -47,11 +47,6 @@ class _HomeTab extends StatelessWidget {
   final dynamic user;
   const _HomeTab({this.user});
 
-  String _format(int ms) {
-    final s = ms / 1000;
-    return s.toStringAsFixed(2);
-  }
-
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(

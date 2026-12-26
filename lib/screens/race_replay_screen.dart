@@ -88,7 +88,7 @@ class _RaceReplayScreenState extends State<RaceReplayScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.sports_run, size: 64, color: Color(0xFF0E6E4E)),
+                          const Icon(Icons.directions_run, size: 64, color: Color(0xFF0E6E4E)),
                           const SizedBox(height: 12),
                           const Text('You', style: TextStyle(fontSize: 18)),
                           const SizedBox(height: 32),

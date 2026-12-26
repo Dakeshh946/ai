@@ -7,27 +7,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../lib/firebase_options.dart';
 
-/// Placeholder Firebase configuration for emulator tests.
-const _testOptions = FirebaseOptions(
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'ghost-race-dev.firebaseapp.com',
-  projectId: 'ghost-race-dev',
-  storageBucket: 'ghost-race-dev.appspot.com',
-  messagingSenderId: 'YOUR_SENDER_ID',
-  appId: 'YOUR_APP_ID',
-);
-
 /// Initializes a Firebase app connected to the local emulators for a given uid.
 Future<void> _initEmulatorApp(String appName) async {
   await Firebase.initializeApp(
     name: appName,
-    options: _testOptions,
+    options: DefaultFirebaseOptions.web,
   );
   FirebaseFirestore.instanceFor(app: Firebase.app(appName))
       .useFirestoreEmulator('localhost', 8080);
   FirebaseStorage.instanceFor(
     app: Firebase.app(appName),
-    storageBucket: _testOptions.storageBucket,
+    storageBucket: DefaultFirebaseOptions.web.storageBucket,
   ).useStorageEmulator('localhost', 9199);
 }
 
@@ -97,7 +87,6 @@ void main() {
 
     test('unauthenticated access is denied for users', () async {
       await _initEmulatorApp('users-unauth');
-      final db = FirebaseFirestore.instanceFor(app: Firebase.app('users-unauth'));
 
       await assertFails(
         FirebaseFirestore.instance.collection('users').doc('alice').get(),
@@ -207,7 +196,7 @@ void main() {
       await _initEmulatorApp('storage-write');
       final storage = FirebaseStorage.instanceFor(
         app: Firebase.app('storage-write'),
-        storageBucket: _testOptions.storageBucket,
+        storageBucket: DefaultFirebaseOptions.web.storageBucket,
       );
 
       await assertSucceeds(
@@ -222,7 +211,7 @@ void main() {
       await _initEmulatorApp('storage-read-own');
       final storage = FirebaseStorage.instanceFor(
         app: Firebase.app('storage-read-own'),
-        storageBucket: _testOptions.storageBucket,
+        storageBucket: DefaultFirebaseOptions.web.storageBucket,
       );
 
       await assertSucceeds(storage.ref('videos/alice/video1.mp4').getData());
@@ -232,7 +221,7 @@ void main() {
       await _initEmulatorApp('storage-read-other');
       final storage = FirebaseStorage.instanceFor(
         app: Firebase.app('storage-read-other'),
-        storageBucket: _testOptions.storageBucket,
+        storageBucket: DefaultFirebaseOptions.web.storageBucket,
       );
 
       await assertFails(

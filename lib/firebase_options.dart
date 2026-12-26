@@ -5,7 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 /// Replace these values with your real Firebase project configuration
 /// before building or running the app. Do not commit real API keys or
 /// credentials to this file.
-class FirebaseOptions {
+class DefaultFirebaseOptions {
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'YOUR_API_KEY',
     authDomain: 'ghost-race-dev.firebaseapp.com',

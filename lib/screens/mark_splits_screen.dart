@@ -20,7 +20,6 @@ class _MarkSplitsScreenState extends State<MarkSplitsScreen> {
   int? _split30mMs;
   int? _split60mMs;
   int? _finishMs;
-  bool _started = false;
   bool _isPlaying = false;
   String? _error;
 
@@ -60,26 +59,6 @@ class _MarkSplitsScreenState extends State<MarkSplitsScreen> {
           break;
         case 'finish':
           _finishMs = now;
-          break;
-      }
-    });
-  }
-
-  void _unmark(String label) {
-    setState(() {
-      switch (label) {
-        case 'start':
-          _startMs = null;
-          _started = false;
-          break;
-        case '30m':
-          _split30mMs = null;
-          break;
-        case '60m':
-          _split60mMs = null;
-          break;
-        case 'finish':
-          _finishMs = null;
           break;
       }
     });
@@ -239,11 +218,6 @@ class _MarkSplitsScreenState extends State<MarkSplitsScreen> {
         ],
       ),
     );
-  }
-
-  String _format(int ms) {
-    final s = ms / 1000;
-    return s.toStringAsFixed(2);
   }
 
   void _continue() {

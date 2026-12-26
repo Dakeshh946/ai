@@ -3,7 +3,6 @@ import 'package:camera/camera.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import '../models/run_model.dart';
 import 'mark_splits_screen.dart';
 
 class RecordScreen extends StatefulWidget {

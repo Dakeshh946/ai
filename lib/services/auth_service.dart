@@ -14,23 +14,26 @@ class AuthService {
   Future<UserCredential> signInWithEmail(String email, String password) =>
       _auth.signInWithEmailAndPassword(email: email, password: password);
 
-  /// Sign up with email + password. Creates the user profile doc.
+  /// Sign up with email + password. Optionally creates the user profile doc.
   Future<UserCredential> signUpWithEmail({
     required String email,
     required String password,
-    required UserModel profile,
+    UserModel? profile,
   }) async {
     final cred = await _auth.createUserWithEmailAndPassword(
       email: email,
       password: password,
     );
-    await _db.collection('users').doc(cred.user!.uid).set(profile.toMap());
+    if (profile != null) {
+      await _db.collection('users').doc(cred.user!.uid).set(profile.toMap());
+    }
     return cred;
   }
 
   /// Sign in with phone via SMS OTP.
   Future<void> signInWithPhone(String phone, Function(String) codeSent,
-      Function(UserCredential) completed, Function(FirebaseAuthException) failed) {
+      void Function(PhoneAuthCredential) completed,
+      Function(FirebaseAuthException) failed) {
     return _auth.verifyPhoneNumber(
       phoneNumber: phone,
       verificationCompleted: completed,
@@ -52,7 +55,9 @@ class AuthService {
   Future<void> signOut() => _auth.signOut();
 
   /// Deletes the Firebase Auth account.
-  Future<void> deleteAuthAccount() => _auth.currentUser?.delete();
+  Future<void> deleteAuthAccount() async {
+    await _auth.currentUser?.delete();
+  }
 
   /// Re-authenticate required before account deletion.
   Future<void> reauthenticateWithEmail(

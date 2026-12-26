@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'firebase_options.dart';
 import 'services/app_state.dart';
 import 'services/auth_service.dart';
 import 'services/database_service.dart';
@@ -11,12 +10,6 @@ import 'screens/sign_in_screen.dart';
 import 'screens/sign_up_screen.dart';
 import 'screens/parental_consent_screen.dart';
 import 'screens/home_screen.dart';
-import 'screens/record_screen.dart';
-import 'screens/mark_splits_screen.dart';
-import 'screens/result_screen.dart';
-import 'screens/choose_ghost_screen.dart';
-import 'screens/race_replay_screen.dart';
-import 'screens/profile_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

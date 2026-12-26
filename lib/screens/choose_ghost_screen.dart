@@ -63,24 +63,31 @@ class _ChooseGhostScreenState extends State<ChooseGhostScreen> {
                   title: const Text('Target time'),
                   subtitle: const Text('Set your own target (e.g. 11.00 s)'),
                 ),
-                if (_previousRuns.isNotEmpty) ...[
-                  ..._previousRuns.map((run) => ListTile(
-                    leading: Radio<String>(
-                      value: run.id,
-                      groupValue: _selectedGhost,
-                      onChanged: (v) => setState(() => _selectedGhost = v),
-                    ),
-                    title: Text('Personal best — ${_format(run.totalTimeMs)}'),
-                    subtitle: Text('${run.event} • ${_formatDate(run.recordedAt)}'),
-                  )),
-                ] else
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: Text(
-                      'No previous best yet. Use a target time instead.',
-                      style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
-                    ),
-                  ),
+                ...(_previousRuns.isNotEmpty
+                    ? _previousRuns
+                        .map((run) => ListTile(
+                              leading: Radio<String>(
+                                value: run.id,
+                                groupValue: _selectedGhost,
+                                onChanged: (v) =>
+                                    setState(() => _selectedGhost = v),
+                              ),
+                              title:
+                                  Text('Personal best — ${_format(run.totalTimeMs)}'),
+                              subtitle: Text(
+                                  '${run.event} • ${_formatDate(run.recordedAt)}'),
+                            ))
+                        .toList()
+                    : [
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child: Text(
+                          'No previous best yet. Use a target time instead.',
+                          style: TextStyle(
+                              color: Colors.grey, fontStyle: FontStyle.italic),
+                        ),
+                      ),
+                    ]),
                 const Spacer(),
                 SizedBox(
                   width: double.infinity,

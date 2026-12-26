@@ -11,7 +11,7 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.sports_run, size: 80, color: Colors.white),
+            Icon(Icons.directions_run, size: 80, color: Colors.white),
             SizedBox(height: 16),
             Text(
               'Ghost Race',
