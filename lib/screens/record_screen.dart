@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
 import 'mark_splits_screen.dart';
 
 class RecordScreen extends StatefulWidget {
@@ -50,11 +48,6 @@ class _RecordScreenState extends State<RecordScreen> {
     });
     try {
       if (!_recording) {
-        final dir = await getApplicationDocumentsDirectory();
-        final path = p.join(
-          dir.path,
-          'run_${DateTime.now().millisecondsSinceEpoch}.mp4',
-        );
         await _controller!.startVideoRecording();
         setState(() {
           _recording = true;
