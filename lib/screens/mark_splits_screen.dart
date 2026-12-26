@@ -49,7 +49,6 @@ class _MarkSplitsScreenState extends State<MarkSplitsScreen> {
       switch (label) {
         case 'start':
           _startMs = now;
-          _started = true;
           break;
         case '30m':
           _split30mMs = now;

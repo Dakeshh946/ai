@@ -17,7 +17,6 @@ Future<void> _initEmulatorApp(String appName) async {
       .useFirestoreEmulator('localhost', 8080);
   FirebaseStorage.instanceFor(
     app: Firebase.app(appName),
-    storageBucket: DefaultFirebaseOptions.web.storageBucket,
   ).useStorageEmulator('localhost', 9199);
 }
 
@@ -196,7 +195,6 @@ void main() {
       await _initEmulatorApp('storage-write');
       final storage = FirebaseStorage.instanceFor(
         app: Firebase.app('storage-write'),
-        storageBucket: DefaultFirebaseOptions.web.storageBucket,
       );
 
       await assertSucceeds(
@@ -211,7 +209,6 @@ void main() {
       await _initEmulatorApp('storage-read-own');
       final storage = FirebaseStorage.instanceFor(
         app: Firebase.app('storage-read-own'),
-        storageBucket: DefaultFirebaseOptions.web.storageBucket,
       );
 
       await assertSucceeds(storage.ref('videos/alice/video1.mp4').getData());
@@ -221,7 +218,6 @@ void main() {
       await _initEmulatorApp('storage-read-other');
       final storage = FirebaseStorage.instanceFor(
         app: Firebase.app('storage-read-other'),
-        storageBucket: DefaultFirebaseOptions.web.storageBucket,
       );
 
       await assertFails(

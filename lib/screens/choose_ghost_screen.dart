@@ -99,6 +99,7 @@ class _ChooseGhostScreenState extends State<ChooseGhostScreen> {
                 ),
               ],
             ),
+          );
   }
 
   void _go() {

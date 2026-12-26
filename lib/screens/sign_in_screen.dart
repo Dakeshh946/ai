@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
@@ -41,7 +42,7 @@ class _SignInScreenState extends State<SignInScreen> {
           _phone.text,
           (verificationId) {},
           (cred) async {
-            final profile = await db.getUser(cred.user!.uid);
+            final profile = await db.getUser(FirebaseAuth.instance.currentUser!.uid);
             if (profile != null) {
               context.read<AppState>().setUser(profile);
             }

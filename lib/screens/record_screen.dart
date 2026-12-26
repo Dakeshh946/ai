@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'mark_splits_screen.dart';
@@ -56,7 +55,7 @@ class _RecordScreenState extends State<RecordScreen> {
           dir.path,
           'run_${DateTime.now().millisecondsSinceEpoch}.mp4',
         );
-        await _controller!.startVideoRecording(path);
+        await _controller!.startVideoRecording();
         setState(() {
           _recording = true;
         });
