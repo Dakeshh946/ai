@@ -78,7 +78,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         context.read<AppState>().setUser(profile);
       }
     } on FirebaseAuthException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = firebaseAuthErrorWithConfig(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

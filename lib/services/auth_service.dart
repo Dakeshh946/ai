@@ -1,6 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import '../models/user_model.dart';
+
+String firebaseAuthErrorWithConfig(FirebaseAuthException error) {
+  final options = Firebase.app().options;
+  return '${error.message ?? error.code}\n'
+      'Firebase API key: ${options.apiKey}\n'
+      'Firebase project ID: ${options.projectId}';
+}
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;

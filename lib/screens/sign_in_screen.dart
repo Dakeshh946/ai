@@ -47,7 +47,7 @@ class _SignInScreenState extends State<SignInScreen> {
               context.read<AppState>().setUser(profile);
             }
           },
-          (e) => setState(() => _error = e.message),
+          (e) => setState(() => _error = firebaseAuthErrorWithConfig(e)),
         );
       } else {
         await auth.signInWithEmail(_email.text.trim(), _password.text.trim());
@@ -57,7 +57,7 @@ class _SignInScreenState extends State<SignInScreen> {
         }
       }
     } on FirebaseAuthException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = firebaseAuthErrorWithConfig(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
