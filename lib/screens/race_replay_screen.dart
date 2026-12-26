@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:video_player/video_player.dart';
 import '../services/auth_service.dart';
 import '../services/database_service.dart';
 import '../models/run_model.dart';
@@ -15,8 +18,10 @@ class RaceReplayScreen extends StatefulWidget {
 
 class _RaceReplayScreenState extends State<RaceReplayScreen> {
   RunModel? _ghostRun;
+  VideoPlayerController? _videoController;
   bool _loading = true;
   String? _error;
+  String? _videoError;
 
   @override
   void initState() {
@@ -44,6 +49,21 @@ class _RaceReplayScreenState extends State<RaceReplayScreen> {
           _loading = false;
         });
       }
+      final videoPath = ghost.videoPath;
+      if (videoPath != null && videoPath.startsWith('/')) {
+        final controller = VideoPlayerController.file(File(videoPath));
+        try {
+          await controller.initialize();
+          if (!mounted) {
+            await controller.dispose();
+            return;
+          }
+          setState(() => _videoController = controller);
+        } catch (e) {
+          await controller.dispose();
+          if (mounted) setState(() => _videoError = e.toString());
+        }
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -67,6 +87,12 @@ class _RaceReplayScreenState extends State<RaceReplayScreen> {
   }
 
   @override
+  void dispose() {
+    _videoController?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Race Replay')),
@@ -85,20 +111,46 @@ class _RaceReplayScreenState extends State<RaceReplayScreen> {
                     child: Container(
                       width: double.infinity,
                       color: Colors.black.withOpacity(0.05),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.directions_run, size: 64, color: Color(0xFF0E6E4E)),
-                          const SizedBox(height: 12),
-                          const Text('You', style: TextStyle(fontSize: 18)),
-                          const SizedBox(height: 32),
-                          const VerticalDivider(thickness: 2),
-                          const SizedBox(height: 32),
-                          const Icon(Icons.accessibility_new, size: 64, color: Colors.grey),
-                          const SizedBox(height: 12),
-                          const Text('Ghost', style: TextStyle(fontSize: 18, color: Colors.grey)),
-                        ],
-                      ),
+                      child: _videoController == null
+                          ? Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.directions_run,
+                                    size: 64, color: Color(0xFF0E6E4E)),
+                                const SizedBox(height: 12),
+                                const Text('You', style: TextStyle(fontSize: 18)),
+                                const SizedBox(height: 32),
+                                const VerticalDivider(thickness: 2),
+                                const SizedBox(height: 32),
+                                const Icon(Icons.accessibility_new,
+                                    size: 64, color: Colors.grey),
+                                const SizedBox(height: 12),
+                                const Text('Ghost',
+                                    style: TextStyle(fontSize: 18, color: Colors.grey)),
+                              ],
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AspectRatio(
+                                  aspectRatio:
+                                      _videoController!.value.aspectRatio,
+                                  child: VideoPlayer(_videoController!),
+                                ),
+                                IconButton(
+                                  icon: Icon(_videoController!.value.isPlaying
+                                      ? Icons.pause
+                                      : Icons.play_arrow),
+                                  onPressed: () {
+                                    setState(() {
+                                      _videoController!.value.isPlaying
+                                          ? _videoController!.pause()
+                                          : _videoController!.play();
+                                    });
+                                  },
+                                ),
+                              ],
+                            ),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -143,6 +195,11 @@ class _RaceReplayScreenState extends State<RaceReplayScreen> {
                   if (_error != null) ...[
                     const SizedBox(height: 16),
                     Text(_error!, style: const TextStyle(color: Colors.red)),
+                  ],
+                  if (_videoError != null) ...[
+                    const SizedBox(height: 8),
+                    Text('Could not load local video: $_videoError',
+                        style: const TextStyle(color: Colors.red)),
                   ],
                   const SizedBox(height: 24),
                   SizedBox(

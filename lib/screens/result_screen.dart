@@ -1,8 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import '../services/auth_service.dart';
 import '../services/database_service.dart';
 import '../models/run_model.dart';
@@ -44,12 +45,15 @@ class _ResultScreenState extends State<ResultScreen> {
       final user = auth.currentUser;
       if (user == null) throw Exception('Not signed in');
 
-      // Upload video to private storage path
-      final ref = FirebaseStorage.instance
-          .ref()
-          .child('videos/${user.uid}/${DateTime.now().millisecondsSinceEpoch}.mp4');
-      await ref.putFile(File(widget.videoFile.path));
-      final videoPath = ref.fullPath;
+      final documentsDirectory = await getApplicationDocumentsDirectory();
+      final videoDirectory =
+          Directory(p.join(documentsDirectory.path, 'race_videos', user.uid));
+      await videoDirectory.create(recursive: true);
+      final extension = p.extension(widget.videoFile.path);
+      final videoFileName =
+          '${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.mp4' : extension}';
+      final savedVideo = await File(widget.videoFile.path)
+          .copy(p.join(videoDirectory.path, videoFileName));
 
       final run = RunModel(
         id: '',
@@ -60,7 +64,7 @@ class _ResultScreenState extends State<ResultScreen> {
         split60mMs: widget.split60mMs,
         timingMethod: widget.timingMethod,
         isOfficial: false,
-        videoStoragePath: videoPath,
+        videoPath: savedVideo.path,
         recordedAt: DateTime.now(),
         deviceId: 'device',
       );

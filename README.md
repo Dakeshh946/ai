@@ -12,12 +12,12 @@ race against a ghost (personal best or target time).
 - Result: total time + splits, marked unofficial for video-timed runs
 - Choose ghost: personal best (hidden on first run), target time
 - Race replay: runner vs ghost, gap at each split
-- Profile: view details, delete account (runs + videos + profile deleted)
-- Firebase Firestore + Storage security rules
+- Profile: view details, delete account (runs + local videos + profile deleted)
+- Firebase Firestore security rules
 - Emulator tests for security rules
 
 ## Tech
-Flutter + Firebase (Auth, Firestore, Storage).
+Flutter + Firebase (Auth, Firestore).
 
 ## Prerequisites
 
@@ -33,7 +33,6 @@ Flutter + Firebase (Auth, Firestore, Storage).
 # In the project root
 firebase login
 firebase init firestore   # select Firestore
-firebase init storage     # select Storage
 firebase init hosting     # optional, for web
 ```
 
@@ -41,7 +40,7 @@ Copy `android/app/google-services.json` from your Firebase project settings
 (Project settings → Your apps → Android app → google-services.json).
 
 Update `lib/firebase_options.dart` with your real `apiKey`, `appId`,
-`projectId`, `messagingSenderId`, and `storageBucket`.
+`projectId`, and `messagingSenderId`.
 
 Update `android/local.properties`:
 ```
@@ -52,10 +51,10 @@ sdk.dir=/path/to/android-sdk
 ## 2. Deploy security rules
 
 ```bash
-firebase deploy --only firestore:rules,storage:rules
+firebase deploy --only firestore:rules
 ```
 
-This deploys `firestore.rules` and `storage.rules`.
+This deploys `firestore.rules`.
 
 ## 3. Run the app
 
@@ -73,7 +72,7 @@ flutter run
 Start the emulators:
 
 ```bash
-firebase emulators:start --only firestore,storage
+firebase emulators:start --only firestore
 ```
 
 In another terminal, run the rule tests:
@@ -83,19 +82,17 @@ flutter pub get
 flutter test test/rules_test.dart
 ```
 
-The tests in `test/rules_test.dart` use `assertSucceeds` / `assertFails`
-from the `firebase_rules` package and cover:
+The tests in `test/rules_test.dart` use local `assertSucceeds` / `assertFails`
+helpers and cover:
 
 1. Owner can create/read their own `users/{uid}` doc; others cannot.
 2. Owner can create/read their own `runs` docs; others cannot.
 3. Hard-delete of a run is denied (soft-delete only).
 4. Owner can create/read their own `parentalConsentRequests`; others cannot.
-5. Owner can write/read their own `videos/{uid}/*` file when
-   `videoPrivacy == 'private'`; others cannot.
-6. Unauthenticated access is denied for all resources.
+5. Unauthenticated access is denied for all resources.
 
-Each test initializes its own Firebase app connected to the local emulators
-(port 8080 for Firestore, 9199 for Storage).
+Each test initializes its own Firebase app connected to the Firestore emulator
+(port 8080).
 
 ## 5. How to test Stage 1 manually
 
@@ -114,7 +111,7 @@ Each test initializes its own Firebase app connected to the local emulators
 | Choose ghost | First run: no PB option, target works | Target time available |
 | Race replay | Runner vs ghost shown | Gap at each split |
 | Profile | Open from Home tab or app bar | Shows details |
-| Delete account | Tap delete, confirm | Profile + runs + videos deleted, signed out |
+| Delete account | Tap delete, confirm | Profile + runs + local videos deleted, signed out |
 
 ## Offline behaviour
 
@@ -125,7 +122,8 @@ Each test initializes its own Firebase app connected to the local emulators
 
 ## Notes
 
-- Videos are private by default and stored at `videos/{uid}/{fileName}`.
+- Race videos are copied to the app's local documents directory; Firestore stores
+  the local path with the run. Videos are not synced between devices.
 - Age group is calculated from date of birth, never asked.
 - No qualifying marks, records, or trial dates are invented.
 - Automatic timing is deferred to Stage 2 (accuracy testing first).

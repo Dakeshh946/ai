@@ -1,8 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../lib/firebase_options.dart';
@@ -15,9 +12,6 @@ Future<void> _initEmulatorApp(String appName) async {
   );
   FirebaseFirestore.instanceFor(app: Firebase.app(appName))
       .useFirestoreEmulator('localhost', 8080);
-  FirebaseStorage.instanceFor(
-    app: Firebase.app(appName),
-  ).useStorageEmulator('localhost', 9199);
 }
 
 /// Asserts that a future completes successfully.
@@ -190,45 +184,4 @@ void main() {
     });
   });
 
-  group('Storage rules — videos', () {
-    test('owner can write their own video', () async {
-      await _initEmulatorApp('storage-write');
-      final storage = FirebaseStorage.instanceFor(
-        app: Firebase.app('storage-write'),
-      );
-
-      await assertSucceeds(
-        storage.ref('videos/alice/video1.mp4').putData(
-          Uint8List(8),
-          SettableMetadata(contentType: 'video/mp4'),
-        ),
-      );
-    });
-
-    test('owner can read their own video when videoPrivacy is private', () async {
-      await _initEmulatorApp('storage-read-own');
-      final storage = FirebaseStorage.instanceFor(
-        app: Firebase.app('storage-read-own'),
-      );
-
-      await assertSucceeds(storage.ref('videos/alice/video1.mp4').getData());
-    });
-
-    test('another user cannot read another user\'s video', () async {
-      await _initEmulatorApp('storage-read-other');
-      final storage = FirebaseStorage.instanceFor(
-        app: Firebase.app('storage-read-other'),
-      );
-
-      await assertFails(
-        storage.ref('videos/alice/video1.mp4').getData(),
-      );
-    });
-
-    test('unauthenticated access is denied for videos', () async {
-      await assertFails(
-        FirebaseStorage.instance.ref('videos/alice/video1.mp4').getData(),
-      );
-    });
-  });
 }

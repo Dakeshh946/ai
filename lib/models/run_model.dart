@@ -11,7 +11,7 @@ class RunModel {
   final int? split60mMs;
   final TimingMethod timingMethod;
   final bool isOfficial;
-  final String? videoStoragePath;
+  final String? videoPath;
   final int? gapAt30mMs;
   final int? gapAt60mMs;
   final int? gapAtFinishMs;
@@ -29,7 +29,7 @@ class RunModel {
     this.split60mMs,
     required this.timingMethod,
     required this.isOfficial,
-    this.videoStoragePath,
+    this.videoPath,
     this.gapAt30mMs,
     this.gapAt60mMs,
     this.gapAtFinishMs,
@@ -57,7 +57,7 @@ class RunModel {
         orElse: () => TimingMethod.manual,
       ),
       isOfficial: data['isOfficial'] ?? false,
-      videoStoragePath: data['videoStoragePath'],
+      videoPath: data['videoPath'] ?? data['videoStoragePath'],
       gapAt30mMs: data['gapAt30mMs'],
       gapAt60mMs: data['gapAt60mMs'],
       gapAtFinishMs: data['gapAtFinishMs'],
@@ -81,7 +81,7 @@ class RunModel {
       'split60mMs': split60mMs,
       'timingMethod': timingMethod.toString().split('.').last,
       'isOfficial': isOfficial,
-      'videoStoragePath': videoStoragePath,
+      'videoPath': videoPath,
       'gapAt30mMs': gapAt30mMs,
       'gapAt60mMs': gapAt60mMs,
       'gapAtFinishMs': gapAtFinishMs,

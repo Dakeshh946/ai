@@ -1,11 +1,13 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import '../models/user_model.dart';
 import '../models/run_model.dart';
 
 class DatabaseService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
-  final FirebaseStorage _storage = FirebaseStorage.instance;
 
   // ---------- users ----------
   Future<UserModel?> getUser(String uid) async {
@@ -94,16 +96,20 @@ class DatabaseService {
   Future<void> deleteAccountData(String uid) async {
     // Soft-delete user's runs (rules forbid hard delete)
     final runs = await _db.collection('runs').where('uid', isEqualTo: uid).get();
+    final documentsDirectory = await getApplicationDocumentsDirectory();
+    final videoDirectoryPath =
+        p.join(documentsDirectory.path, 'race_videos', uid);
     for (final doc in runs.docs) {
+      final videoPath =
+          (doc.data()['videoPath'] ?? doc.data()['videoStoragePath']) as String?;
+      final normalizedVideoPath =
+          videoPath == null ? null : p.normalize(videoPath);
+      if (normalizedVideoPath != null &&
+          p.isWithin(videoDirectoryPath, normalizedVideoPath)) {
+        final videoFile = File(normalizedVideoPath);
+        if (await videoFile.exists()) await videoFile.delete();
+      }
       await doc.reference.update({'deletedAt': FieldValue.serverTimestamp()});
-    }
-    // Delete user's videos
-    final videos = await _storage
-        .ref()
-        .child('videos/$uid')
-        .listAll();
-    for (final item in videos.items) {
-      await item.delete();
     }
     // Delete consent request
     final consents = await _db
