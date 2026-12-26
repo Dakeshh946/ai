@@ -33,7 +33,11 @@ class AuthService {
       password: password,
     );
     if (profile != null) {
-      await _db.collection('users').doc(cred.user!.uid).set(profile.toMap());
+      await _db
+          .collection('users')
+          .doc(cred.user!.uid)
+          .set(profile.toMap())
+          .timeout(const Duration(seconds: 10));
     }
     return cred;
   }

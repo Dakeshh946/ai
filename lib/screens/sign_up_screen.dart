@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -79,6 +81,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
     } on FirebaseAuthException catch (e) {
       setState(() => _error = firebaseAuthErrorWithConfig(e));
+    } on TimeoutException {
+      if (mounted) {
+        setState(() => _error = 'The request timed out. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }

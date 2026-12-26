@@ -9,13 +9,21 @@ class DatabaseService {
 
   // ---------- users ----------
   Future<UserModel?> getUser(String uid) async {
-    final doc = await _db.collection('users').doc(uid).get();
+    final doc = await _db
+        .collection('users')
+        .doc(uid)
+        .get()
+        .timeout(const Duration(seconds: 10));
     if (!doc.exists) return null;
     return UserModel.fromDoc(doc);
   }
 
   Future<void> createUser(UserModel user) async {
-    await _db.collection('users').doc(user.uid).set(user.toMap());
+    await _db
+        .collection('users')
+        .doc(user.uid)
+        .set(user.toMap())
+        .timeout(const Duration(seconds: 10));
   }
 
   Future<void> updateUser(UserModel user) async {
